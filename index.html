@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Co najpierw?</title>
-<meta name="description" content="13 rund: wszystko dzieje się naraz, a ty decydujesz, co robisz najpierw, co oddajesz komuś, a co poczeka."><meta property="og:title" content="Co najpierw?"><meta property="og:description" content="Wszystko dzieje się naraz. Co robisz najpierw, co oddajesz komuś, a co poczeka? 13 rund."><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<meta name="description" content="5 ciężkich rund: wszystko dzieje się naraz, a ty decydujesz, co robisz najpierw, co oddajesz komuś, a co poczeka."><meta property="og:title" content="Co najpierw?"><meta property="og:description" content="Wszystko dzieje się naraz. Co robisz najpierw, co oddajesz komuś, a co poczeka? 5 ciężkich rund z mapą."><meta name="robots" content="noindex"><link rel="icon" href="data:,">
 <style>
 /* Sprawy to paski postępu lotu, kolumny to stojaki: tak kontrolerzy układali kolejność samolotów. Kolor pojawia się dopiero w ocenie. */
 :root{--pulpit:#26312f;--stojak:#1b2422;--rowek:#33413e;--pasek:#f1ecd9;--tusz:#1d2321;--przygas:#5f655c;--jasny:#e6e9e2;--mgla:#a7b3ad;--dobrze:#4f9d69;--zle:#d9792f;--ja:#6cb6f5;--pom:#f2bd4a}
@@ -42,7 +42,7 @@ label{display:block;color:var(--mgla);margin:0 0 5px}#zd{font:inherit;width:100%
 @media(max-width:900px){main{padding:12px 12px 40px}h1{font-size:25px}.syt{font-size:17px}#rundy{flex-wrap:wrap}#stoly,#stoly.zmapa{grid-template-columns:1fr;gap:10px}.st{min-height:0}.lista{min-height:14px}#wynik{padding:15px}.rzad{gap:10px}}
 </style></head><body><main>
 <div class="gora"><h1 id="tyt"></h1><nav id="rundy" aria-label="Rundy"></nav></div><p class="syt" id="syt"></p><ul id="masz" hidden></ul>
-<p class="jak" id="jak"><span class="mysz">Przeciągnij każdy pasek do kolumny.</span><span class="palec">Przy każdej sprawie wybierz, kto ją robi albo czy poczeka. Strzałkami zmienisz kolejność.</span> Wyżej znaczy wcześniej. Po lewej na pasku widać, ile to potrwa, a potem od której do której.</p>
+<p class="jak" id="jak"><span class="mysz">Przeciągnij każdy pasek do kolumny.</span><span class="palec">Przy każdej sprawie wybierz, kto ją robi albo czy poczeka. Strzałkami zmienisz kolejność.</span> Wyżej znaczy wcześniej. Drogę między miejscami strona dolicza sama.</p>
 <section id="wynik" hidden aria-live="polite"></section>
 <section id="zmiana" hidden role="alert"></section>
 <div id="stoly"></div>
@@ -199,6 +199,7 @@ R.push(
 let r=0,stan,ocena=null,zmiana,auto,moj=null,t0,zeg=null,klucz=null;
 const godz=(m,q=r)=>{const x=R[q].start+m;return `${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`},LIM=k=>zmiana?limKon(r,k):R[r].lim;
 const gdzie=i=>['pula','ja','ola','potem'].find(k=>stan[k].includes(i));
+R.splice(0,8);
 const X=(i,q,zm)=>{const n=zm&&R[q].zm&&R[q].zm.nad;return n&&n[i]?{...S[i],...n[i]}:S[i]},POJ=q=>R[q].poj||['samochód','autem'],pamT={};
 /* najkrótsza droga po mapie: [minuty, kolejne miejsca] */
 function trasa(q,a,b,wAucie){const kl=q+a+b+wAucie;if(pamT[kl])return pamT[kl];const M=R[q].mapa,[ta,tp]=M.tempo,E=[...M.d.map(e=>[e[0],e[1],wAucie?ta:tp]),...M.s.map(e=>[e[0],e[1],tp])],o={[a]:[0,[a]]},do_=[a];
@@ -215,7 +216,7 @@ function ocen(q,st){const w={},au=R[q].auto||st.auto,c=czasy(q,st,au,true),L={ja
    else if(x.D&&e>x.D){bl='za późno';txt=x.poz}
    else if(e>L[k]){bl='nie zmieści się';txt=k==='ola'?`${R[q].pom} nie skończy, ma czas tylko do ${godz(L.ola,q)}.`:`Nie zmieści się przed ${godz(L.ja,q)}.`}}
   w[i]={ok:!bl,bl,txt}});return w}
-const zapisy=()=>Object.keys(localStorage).filter(k=>k.startsWith('sprawy-')).sort((a,b)=>a.slice(7)-b.slice(7)).map(k=>{try{return {...JSON.parse(localStorage[k]),kl:k}}catch{return null}}).filter(z=>z&&R[z.runda]);
+const zapisy=()=>Object.keys(localStorage).filter(k=>k.startsWith('spraw5-')).sort((a,b)=>a.slice(7)-b.slice(7)).map(k=>{try{return {...JSON.parse(localStorage[k]),kl:k}}catch{return null}}).filter(z=>z&&R[z.runda]);
 const wyn=z=>{const o=Object.values(ocen(z.runda,z));return [o.filter(x=>x.ok).length,o.length]};
 function menu(){const Z=zapisy();$('rundy').innerHTML='';R.forEach((x,n)=>{const b=document.createElement('button'),q=Z.filter(z=>z.runda===n).map(wyn),m=q.length?Math.max(...q.map(v=>v[0])):null;b.innerHTML=`<b>${n+1}</b>${m===null?'':m+'/'+q[0][1]}`;b.title=x.tyt;b.className=(n===r?'tu ':'')+(m!==null&&m===q[0][1]?'pelna':'');b.setAttribute('aria-label',`Runda ${n+1}: ${x.tyt}`);b.onclick=()=>nowa(n);$('rundy').append(b)})}
 function nowa(n){r=n;stan={pula:[...R[n].k],ja:[],ola:[],potem:[]};ocena=null;zmiana=false;moj=null;auto=R[n].auto||null;klucz=null;t0=Date.now();clearInterval(zeg);$('wynik').hidden=$('zmiana').hidden=true;$('jak').hidden=n>2;$('tyt').textContent=`${n+1}. ${R[n].tyt}`;$('syt').innerHTML=R[n].syt;$('masz').innerHTML=(R[n].masz||[]).map(x=>`<li>${x}</li>`).join('');$('masz').hidden=!R[n].masz;menu();rys();scrollTo(0,0)}
@@ -246,7 +247,7 @@ function raport(){const Z=zapisy();return R.map((x,n)=>{const q=Z.filter(z=>z.ru
  return `${n+1}. ${x.tyt}: ${d} z ${ile}, ${mm(z.s)}${q.length>1?`, potem ${q.slice(1).map(v=>wyn(v)[0]+' z '+ile).join(', ')}`:''}${x.mapa?`\n${POJ(n)[0]}: ${(x.auto||z.auto)==='ja'?'ja':x.pom}`:''}\nSam (${koniec(cz,z,'ja')} z ${limKon(n,'ja')} min): ${l('ja')}\n${x.pom} (${koniec(cz,z,'ola')} z ${limKon(n,'ola')} min): ${l('ola')}\nPoczeka: ${l('potem')}\nBłędy: ${b.join('; ')||'brak'}${zd?'\nPierwsze zdanie: '+zd:''}`}).filter(Boolean).join('\n\n')}
 async function kopiuj(){const txt=raport();try{await navigator.clipboard.writeText(txt)}catch{const a=document.createElement('textarea');a.value=txt;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('kop').textContent='Skopiowane'}
 function gotowe(){if(R[r].zm&&!zmiana){zmiana=true;stan.pula.push(R[r].zm.nowe);$('zmiana').innerHTML=`<h2>Stop, zmiana planu!</h2><p>${R[r].zm.txt}</p>`;$('zmiana').hidden=false;rys();scrollTo(0,0);return}
- const s=Math.round((Date.now()-t0)/1000);ocena=ocen(r,{...stan,auto});const z=Object.values(ocena),d=z.filter(x=>x.ok).length,ost=r===R.length-1;$('jak').hidden=$('zmiana').hidden=true;klucz='sprawy-'+Date.now();const rek={runda:r,s,d,ja:stan.ja,ola:stan.ola,potem:stan.potem,...(R[r].mapa?{auto}:{})};localStorage.setItem(klucz,JSON.stringify(rek));menu();rys();
+ const s=Math.round((Date.now()-t0)/1000);ocena=ocen(r,{...stan,auto});const z=Object.values(ocena),d=z.filter(x=>x.ok).length,ost=r===R.length-1;$('jak').hidden=$('zmiana').hidden=true;klucz='spraw5-'+Date.now();const rek={runda:r,s,d,ja:stan.ja,ola:stan.ola,potem:stan.potem,...(R[r].mapa?{auto}:{})};localStorage.setItem(klucz,JSON.stringify(rek));menu();rys();
  $('wynik').innerHTML=`<h2>${d} z ${z.length} dobrze</h2><p>Czas: ${mm(s)}. Pod każdym paskiem masz powód.</p><p><b>Teraz wstań i powiedz na głos, dlaczego tak.</b> Masz minutę. Zacznij: „Najpierw robię…, bo…”.</p><div class="rzad" style="margin:0 0 12px"><button id="mow">Start, minuta</button><span id="zegar"></span></div><div id="pyt" hidden><p><b>Komisja pyta. Odpowiedz na głos:</b></p><ol>${R[r].pyt.map(x=>`<li>${x}</li>`).join('')}</ol></div><label for="zd">Wpisz swoje pierwsze zdanie:</label><input id="zd" autocomplete="off" placeholder="Najpierw…, bo…"><div class="rzad" style="margin:12px 0 0">${ost?'':`<button id="dal">Dalej: ${R[r+1].tyt}</button>`}<button class="${ost?'':'c'}" id="kop">Kopiuj wyniki</button>${d<z.length?'<button class="c" id="wzor">Pokaż dobry plan</button>':''}</div>`;
  $('wynik').hidden=false;scrollTo(0,0);if($('wzor'))$('wzor').onclick=()=>{if(moj){[stan,auto]=moj;moj=null}else{moj=[stan,auto];stan={pula:[],...R[r].wzor};auto=R[r].auto||R[r].wzor.auto||null}ocena=ocen(r,{...stan,auto});$('wzor').textContent=moj?'Pokaż mój plan':'Pokaż dobry plan';rys();$('stoly').scrollIntoView({behavior:'smooth',block:'start'})};$('zd').oninput=()=>localStorage.setItem(klucz,JSON.stringify({...rek,zd:$('zd').value.trim()}));
  $('mow').onclick=()=>{clearInterval(zeg);let n=60;$('zegar').textContent='1:00';zeg=setInterval(()=>{n--;$('zegar').textContent=mm(Math.max(0,n));if(n<=0){clearInterval(zeg);$('zegar').textContent='koniec';$('pyt').hidden=false}},1000);$('mow').textContent='Skończyłem mówić';$('mow').onclick=()=>{clearInterval(zeg);$('zegar').textContent=mm(60-n);$('pyt').hidden=false;$('mow').disabled=true}};

@@ -1,5 +1,5 @@
 # Co najpierw?
 
-Wszystko dzieje się naraz. Co robisz najpierw, co oddajesz komuś, a co poczeka? 13 rund, od łatwej do bardzo trudnej.
+Wszystko dzieje się naraz. Co robisz najpierw, co oddajesz komuś, a co poczeka? 5 ciężkich rund z mapą.
 
 Gra: https://kkilian.github.io/co-najpierw/
